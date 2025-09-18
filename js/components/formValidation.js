@@ -1,4 +1,5 @@
 
+
 export function initFormValidation() {
   const form = document.querySelector('.questions__form');
   const errorMessageContainer = document.getElementById('error-message');
@@ -44,7 +45,7 @@ export function initFormValidation() {
     errorLabelCssClass: 'invalid-feedback',
   });
 
-    console.log('Валидатор создан:', validator); 
+  console.log('Валидатор создан:', validator);
 
   validator
     .addField('input[name="name"]', [
@@ -60,48 +61,59 @@ export function initFormValidation() {
       { rule: 'required', errorMessage: 'Согласие обязательно' },
     ]);
 
-    console.log('Правила добавлены');
+  console.log('Правила добавлены');
 
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-   if (!validator) {
-    console.error('Валидатор не инициализирован');
-    return;
-  }
-
-  try {
-    await validator.validate();
-    console.log('Форма валидна');
-    // Отправка формы
-  } catch (errors) {
-    console.error('Ошибки валидации:', errors);
-    errorMessageContainer.textContent = 'Пожалуйста, исправьте ошибки.';
-    return;
-  }
-
-  // Отправка формы только при успешной валидации
-  try {
-    const formData = new FormData(form);
-    const response = await fetch('https://httpbin.org/post', {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (response.ok) {
-      showModal(successModal);
-      form.reset();
-    } else {
-      showModal(errorModal);
-      console.warn('Сервер вернул ошибку:', response.status);
+    if (!validator) {
+      console.error('Валидатор не инициализирован');
+      return;
     }
-  } catch (error) {
-    showModal(errorModal);
-    console.error('Ошибка сети или неверный URL:', error);
-  }
-});
+
+    try {
+      const rezultValidate = await validator.revalidate();
+      console.log('Форма невалидна', rezultValidate);
+      if (!rezultValidate) return
+      // Отправка формы
+    } catch (errors) {
+      console.error('Ошибки валидации:', errors);
+      errorMessageContainer.textContent = 'Пожалуйста, исправьте ошибки.';
+      return;
+    }
+
+    // Отправка формы только при успешной валидации
+    try {
+      const formData = new FormData(form);
+      const expectedUrl = form.action; //
+      const response = await fetch('https://httpbin.org/post', {
+        method: 'POST',
+        body: formData,
+      });
+
+      console.log('Ответ сервера:', response); // Лог ответа
+      console.log('Статус:', response.status); // Лог статуса
+
+      if (response.url === expectedUrl) {
+        showModal(successModal);
+        form.reset();
+      } if (response.url !== expectedUrl) {
+        showModal(errorModal);
+        console.warn('Сервер вернул ошибку:', response.status);
+      }
+    } catch (error) {
+      showModal(errorModal);
+      console.error('Ошибка сети или неверный URL:', error);
+    }
+  });
 }
+
+
+
+
+
+
 
 
 
