@@ -21,6 +21,13 @@ export function initAvailabilityFilter(containerSelector, products) {
     return Object.values(product.availability || {}).some(count => count > 0);
   }
 
+  // Получение кнопки сброса
+  const resetButton = document.getElementById("catalog-form__reset");
+  if (!resetButton) {
+    console.warn("Кнопка сброса не найдена");
+    return;
+  }
+
   // Функция фильтрации
   function applyFilter() {
     const selectedValue = document.querySelector('input[name="status"]:checked').value;
@@ -36,11 +43,39 @@ export function initAvailabilityFilter(containerSelector, products) {
     renderProducts(filteredProducts);
   }
 
+  // ✅ Обработчик сброса фильтров
+  resetButton.addEventListener('click', (e) => {
+    resetFilters(container, applyFilter); // Вызов сброса
+  });
+
   // Привязка событий
   inStockRadio.addEventListener("change", applyFilter);
   allItemsRadio.addEventListener("change", applyFilter);
 
   // Инициализация: отобразить все товары
   applyFilter();
+}
+
+export function resetFilters(container, applyFilterCallback) {
+  // Сброс всех чекбоксов
+  const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = false;
+  });
+
+  // Сброс радио-кнопок
+  const allItemsRadio = container.querySelector('#all-item');
+  if (allItemsRadio) {
+    allItemsRadio.checked = true;
+    // ✅ Опционально: отправляем событие change для радио-кнопки
+    allItemsRadio.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // ✅ Добавлена небольшая задержка перед применением фильтра
+  setTimeout(() => {
+    if (applyFilterCallback && typeof applyFilterCallback === 'function') {
+      applyFilterCallback(); // Теперь безопасно вызывается
+    }
+  }, 0);
 }
 

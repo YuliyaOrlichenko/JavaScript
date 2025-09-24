@@ -2311,6 +2311,12 @@ button {
   opacity: 0;
 }
 
+.accordion__content {
+  overflow: hidden;
+  transition: height 0.3s ease-in-out;
+}
+
+
 .accordion__btn--active+.accordion__content {
   display: flex;
 }

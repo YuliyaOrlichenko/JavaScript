@@ -11,6 +11,14 @@ export const createDayProductsSlider = async (data) => {
       const slide = document.createElement('li');
       slide.className = 'day-products__item swiper-slide';
       slide.innerHTML = generateProductCard(product);
+
+      // 🔄 Добавляем обработчик клика на кнопку "В корзину"
+      const addToCartButton = slide.querySelector('.product-card__link.btn--icon');
+      if (addToCartButton) {
+        addToCartButton.addEventListener('click', () => {
+          addToBasket(product); // Передаем данные о товаре
+        });
+      }
       sliderList.appendChild(slide);
     });
 
@@ -60,7 +68,7 @@ function updateNavigationButtons(swiper) {
     prevBtn.disabled = swiper.isBeginning;
   }
 
-    if (nextBtn) {
+  if (nextBtn) {
     nextBtn.disabled = swiper.isEnd;
   }
 }

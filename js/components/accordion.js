@@ -1,8 +1,6 @@
 export const initAccordion = () => {
-  // Получаем все кнопки аккордеона
   const accordionButtons = document.querySelectorAll('.accordion__btn');
 
-  // Если элементов нет — выходим
   if (!accordionButtons.length) return;
 
   // Функция для закрытия всех пунктов
@@ -11,7 +9,7 @@ export const initAccordion = () => {
       button.classList.remove('accordion__btn--active');
       const content = button.nextElementSibling;
       if (content) {
-        content.style.maxHeight = null;
+        content.style.height = '0'; // Анимация закрытия
       }
     });
   };
@@ -27,14 +25,18 @@ export const initAccordion = () => {
         // Проверяем, был ли пункт уже открыт
         if (button.classList.contains('accordion__btn--active')) {
           button.classList.remove('accordion__btn--active');
-          content.style.maxHeight = null;
+          content.style.height = '0'; // Анимация закрытия
         } else {
           // Закрываем все остальные пункты
           closeAllItems();
           
           // Открываем текущий пункт
           button.classList.add('accordion__btn--active');
-          content.style.maxHeight = content.scrollHeight + 'px';
+          
+          // Анимация открытия
+          requestAnimationFrame(() => {
+            content.style.height = content.scrollHeight + 'px';
+          });
         }
       }
     });
@@ -56,3 +58,4 @@ export const initAccordion = () => {
     }
   });
 };
+
